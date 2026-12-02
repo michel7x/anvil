@@ -12,14 +12,14 @@ Anvil is a command-line tool that forges **context-engineering scaffolds for AI 
 **Goals**
 1. **Agent-ready from day one**: a new application starts with complete, accurate context for AI agents.
 2. **Multi-agent, single source of truth**: one canonical context serves every supported agent (Claude Code and GitHub Copilot first). Per-tool files are generated, not maintained by hand, so they never drift.
-3. **Stack-aware**: blueprints encode real commands and conventions for the target stack, starting with Python (uv, ruff, mypy, pytest).
+3. **Stack-aware**: Anvil targets **Python projects only**. It composes context from facets (kind, framework, datastore, ORM, toolchain, agents) that encode real commands and conventions. See `docs/adr/0008-facet-based-context-model-compiler.md` (Accepted). The uv/ruff/mypy/pytest rules below apply to Anvil itself, not to forged projects.
 4. **Kept current**: forged projects include the tooling (sync script, `--check` in CI and pre-commit) that keeps the context consistent as the project evolves.
 
 **Non-goals**
 - Generating application code or business logic. The scaffold describes and guides the project; it doesn't implement it.
 - Being an AI agent or calling LLMs. Anvil produces context files deterministically.
 
-Current status: the CLI structure exists (`new`, `list`, `version`), but scaffold generation is **not implemented yet**. Stub commands exit with code 1. The template format and engine are still to be decided (see `docs/adr/0004-anvil-as-scaffold-generator-cli.md`).
+Current status: v1 works: `new`, `init`, `check`, `sync`, `list`, and `version`, with 16 built-in facet packs (FastAPI or Flask REST APIs on MongoDB/Beanie or MySQL/SQLAlchemy, with uv or Poetry, mypy or Pyright). Design: `docs/plans/facets-context-compiler.md`.
 
 The context files in this repo (`CLAUDE.md`, `.claude/`) are Anvil's **own** development context, which is Claude-only except for source control, which GitHub Copilot owns (see [Git & pull requests](#git--pull-requests)). Anvil still forges scaffolds for other agents. These files are not templates, but they are the reference for the Claude output of the first (Python) blueprint. The reference files for other agents are preserved in git history (see `docs/adr/0006-claude-only-development-context.md`).
 
@@ -40,7 +40,7 @@ Run everything through `uv run` so the project environment is always used.
 | Run the CLI | `uv run anvil --help` (or `uv run python -m anvil`) |
 | Install CLI globally | `uv tool install .` |
 | Tests | `uv run pytest` |
-| Single test | `uv run pytest tests/test_smoke.py::test_version_is_set` |
+| Single test | `uv run pytest tests/test_cli.py::test_version_prints_version` |
 | Coverage | `uv run pytest --cov=anvil --cov-report=term-missing` |
 | Lint (autofix) | `uv run ruff check --fix .` |
 | Format | `uv run ruff format .` |
@@ -76,7 +76,13 @@ All dependency, environment, settings, and build operations go through `uv`. No 
 ```
 src/anvil/cli.py       Typer app: global options + command registration
 src/anvil/commands/    one module per command (parse input, delegate; no logic)
-src/anvil/templates/   blueprints Anvil forges from (empty for now)
+src/anvil/packs/       built-in facet packs: <axis>/<name>/pack.toml + text/*.md (package data)
+src/anvil/model/       spec, context model, pack loading, resolve, merge (pure core)
+src/anvil/frontends/   facet choices from user input: CLI flags, and detection in an existing repo
+src/anvil/emitters/    compile the context model into AGENTS.md, Claude, and Copilot files
+src/anvil/pipeline.py  spec → resolve → merge → emit, write guards, writer
+src/anvil/specfile.py  .anvil/spec.toml: facets and hashes of generated files
+src/anvil/drift.py     check and sync generated files against the disk
 src/anvil/errors.py    project exceptions (AnvilError)
 src/anvil/__main__.py  `python -m anvil` (thin)
 tests/              pytest suite, mirrors src/ structure
@@ -112,7 +118,7 @@ docs/ai/            how the AI context layer works
 
 ## Git & pull requests
 
-GitHub Copilot owns source control for this repo: commits, branches, pushes, pull requests, issues, and PR review. See `.github/copilot-instructions.md`, and `docs/adr/0007-copilot-owns-source-control.md` for the reason.
+GitHub Copilot owns source control for this repo: commits, branches, pushes, pull requests, issues, and PR review. See `.github/copilot-instructions.md`, and `docs/adr/0007-copilot-owns-source-control.md` for the reason. Copilot also reads this file, but the rules in this section bind Claude only. `handoff.sh` tells Copilot so.
 
 - Don't commit, push, or create branches, pull requests, or issues yourself. Leave changes in the working tree.
 - When the developer explicitly asks for a source-control action, hand it to Copilot with the `source-control` skill. Never hand off on your own initiative.
@@ -137,4 +143,5 @@ GitHub Copilot owns source control for this repo: commits, branches, pushes, pul
 - **Subagents**: `.claude/agents/` defines `planner`, `reviewer`, and `test-writer`.
 - **Skills**: `.claude/skills/` holds the reusable workflows. You invoke these workflows with `/plan-feature`, `/implement-feature`, `/write-tests`, `/review-changes`, `/update-context`, `/run-anvil`, which runs and smoke-tests the CLI, and `/source-control`, which hands source-control requests to Copilot only when the developer asks. Claude can also load `write-adr` and `add-dependency` on its own.
 - **Hooks**: after edits, `.claude/settings.json` runs `ruff format` and `ruff check --fix` on changed Python files.
+- **MCP**: `.mcp.json` registers Serena (symbol-level code navigation and editing). `.claude/settings.json` runs its session and tool hooks.
 - Put personal, uncommitted preferences in `CLAUDE.local.md`. It is git-ignored.

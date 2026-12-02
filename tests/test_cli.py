@@ -14,11 +14,11 @@ def test_no_args_shows_help_with_all_commands() -> None:
     result = runner.invoke(app, [])
 
     assert "Usage" in result.output
-    for command in ("new", "list", "version"):
+    for command in ("new", "init", "check", "sync", "list", "version"):
         assert command in result.output
 
 
-@pytest.mark.parametrize("command", ["new", "list", "version"])
+@pytest.mark.parametrize("command", ["new", "init", "check", "sync", "list", "version"])
 def test_command_help(command: str) -> None:
     result = runner.invoke(app, [command, "--help"])
 
@@ -26,11 +26,14 @@ def test_command_help(command: str) -> None:
     assert "Usage" in result.output
 
 
-def test_new_help_lists_options() -> None:
+@pytest.mark.parametrize(
+    "option",
+    ["--kind", "--framework", "--db", "--orm", "--agent", "--output", "--force", "--dry-run"],
+)
+def test_new_help_lists_option(option: str) -> None:
     result = runner.invoke(app, ["new", "--help"])
 
-    for option in ("--template", "--output", "--force"):
-        assert option in result.output
+    assert option in result.output
 
 
 def test_version_prints_version() -> None:
@@ -38,17 +41,6 @@ def test_version_prints_version() -> None:
 
     assert result.exit_code == 0
     assert result.output.strip() == f"anvil {__version__}"
-
-
-@pytest.mark.parametrize(
-    ("args", "command"),
-    [(["new", "demo"], "new"), (["list"], "list")],
-)
-def test_stub_commands_report_not_implemented(args: list[str], command: str) -> None:
-    result = runner.invoke(app, args)
-
-    assert result.exit_code == 1
-    assert f"{command}: not implemented yet" in result.output
 
 
 def test_new_without_name_is_usage_error() -> None:

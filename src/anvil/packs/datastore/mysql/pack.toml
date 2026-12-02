@@ -1,0 +1,15 @@
+id = "datastore/mysql"
+description = "MySQL relational database."
+detect = ["pymysql", "mysqlclient", "mysql-connector-python", "aiomysql", "asyncmy"]
+
+[[convention]]
+text = "Read the database URL from the `DATABASE_URL` environment variable. Never hard-code hosts or credentials."
+
+[[convention]]
+text = "Use the `utf8mb4` character set for every database, table, and connection."
+
+[[convention]]
+text = "Make transactions explicit: commit or roll back in one place per unit of work."
+
+[[convention]]
+text = "Tests never use a shared database. Use a disposable database per test run."

@@ -1,0 +1,23 @@
+id = "kind/rest-api"
+description = "An HTTP REST API service."
+
+[[convention]]
+text = "Version the public API in the path (`/v1/...`). A breaking change needs a new version."
+
+[[convention]]
+text = "Validate every request at the boundary, and return precise status codes (400, 404, 409, 422). Never return 200 with an error body."
+
+[[convention]]
+text = "Return errors in one consistent JSON shape across all endpoints."
+
+[[convention]]
+text = "The OpenAPI schema is the API contract. Keep request and response models explicit and documented."
+
+[[convention]]
+text = "Test each endpoint through the HTTP layer, covering the success and error responses."
+
+[[rule]]
+id = "api"
+description = "Conventions for HTTP endpoint modules"
+scope = ["src/**/api/**/*.py", "src/**/routers/**/*.py"]
+body = "text/api.md"

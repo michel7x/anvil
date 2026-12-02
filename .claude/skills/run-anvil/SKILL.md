@@ -24,7 +24,7 @@ Run the smoke script after every CLI change:
 bash .claude/skills/run-anvil/smoke.sh
 ```
 
-It prints `PASS`/`FAIL` per command, then `smoke: all passed`, and exits 0 only if all checks pass. When you implement a stub command (`new`, `list`), update its expectation in the script.
+It prints `PASS`/`FAIL` per command, then `smoke: all passed`, and exits 0 only if all checks pass. It forges into a temporary directory that it removes afterwards. When you change commands or built-in packs, update its expectations.
 
 Run one command:
 
@@ -34,16 +34,22 @@ uv run anvil version
 ```
 
 ```bash
-uv run anvil new demo --template python --output /tmp/anvil-smoke --force
-# -> new: not implemented yet   (stderr, exit 1)
+uv run anvil list
+# -> packaging: uv*  ...  framework: fastapi  ...  agent: claude*, copilot*
+uv run anvil new shop-api --kind rest-api --framework fastapi --db mongodb --orm beanie --dry-run
+# -> ==> .anvil/spec.toml ... (every file and its content; nothing is written)
 ```
 
 Current exit codes:
 
 | Invocation | Exit | Output |
 |---|---|---|
-| `anvil version`, `anvil --help` | 0 | version / help |
-| `anvil list`, `anvil new <name>` | 1 | `<cmd>: not implemented yet` on stderr |
+| `anvil version`, `anvil --help`, `anvil list` | 0 | version / help / facets by axis |
+| `anvil new <name> [facet flags]` | 0 | `Forged N files in <dir>:` and the file list |
+| `anvil init <repo>` | 0 | detected evidence, facets, and the file list |
+| `anvil check <dir>` | 0 / 1 | `context is up to date`, or `missing:` / `modified:` / `stale:` lines |
+| `anvil sync <dir>` | 0 / 1 | `Synced: ...`, or `edited by hand: ...` (needs `--force`) |
+| `new` into a non-empty dir, `init` over existing files, invalid facets, no spec file | 1 | `error: ...` on stderr |
 | `anvil` (no args) | 2 | help |
 | unknown command, missing argument | 2 | Typer error box |
 
@@ -75,12 +81,12 @@ uvx --from . anvil version
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 ```
 
-There are 11 tests, and all of them pass.
+All tests must pass.
 
 ## Gotchas
 
 - **Running `anvil` with no arguments exits 2, not 0.** `no_args_is_help=True` prints the help, then exits with the usage-error code.
-- **`GITHUB_ACTIONS` forces ANSI output.** When this variable is set, Typer forces Rich terminal rendering, and escape codes split strings such as `--template`. `NO_COLOR=1` doesn't stop this. Set `_TYPER_FORCE_DISABLE_TERMINAL=1` instead. The smoke script sets it, and `tests/conftest.py` patches `FORCE_TERMINAL`.
+- **`GITHUB_ACTIONS` forces ANSI output.** When this variable is set, Typer forces Rich terminal rendering, and escape codes split strings such as `--kind`. `NO_COLOR=1` doesn't stop this. Set `_TYPER_FORCE_DISABLE_TERMINAL=1` instead. The smoke script sets it, and `tests/conftest.py` patches `FORCE_TERMINAL`.
 - **Typer shows arguments in lower case.** A missing argument prints `Missing argument 'name'`, and the usage line shows `{name}`, not `NAME`.
 - **Docker can be missing under WSL.** On WSL, `docker` may be the Docker Desktop shim, which fails until Docker Desktop's WSL integration is turned on. The image build (`docker build -f containers/anvil.containerfile -t anvil .`) has not been verified in this environment.
 

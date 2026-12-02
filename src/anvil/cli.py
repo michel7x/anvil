@@ -5,8 +5,11 @@ from typing import Annotated
 
 import typer
 
-from anvil.commands.list_templates import list_templates
+from anvil.commands.check import check
+from anvil.commands.init import init
+from anvil.commands.list_facets import list_facets
 from anvil.commands.new import new
+from anvil.commands.sync import sync
 from anvil.commands.version import version
 
 app = typer.Typer(
@@ -29,5 +32,8 @@ def main(
 
 
 app.command()(new)
-app.command(name="list")(list_templates)
+app.command()(init)
+app.command()(check)
+app.command()(sync)
+app.command(name="list")(list_facets)
 app.command()(version)

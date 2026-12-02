@@ -1,0 +1,33 @@
+id = "framework/flask"
+description = "Flask web framework."
+requires = ["kind/rest-api"]
+conflicts = ["framework/fastapi", "framework/django"]
+detect = ["flask"]
+
+[[command]]
+key = "run"
+run = "$run flask --app $package_name run --debug"
+description = "Run the API locally (auto-reload)"
+
+[[convention]]
+text = "Build the app in a `create_app()` factory in `src/$package_name/__init__.py`. Never create the app at import time in other modules."
+
+[[convention]]
+text = "Group routes in one `Blueprint` per resource, registered in `create_app()`."
+
+[[convention]]
+text = "Load configuration from environment variables with `app.config.from_prefixed_env()`. Never hard-code secrets in config modules."
+
+[[convention]]
+text = "Flask does not validate input: validate every request body with a schema before using it."
+
+[[rule]]
+id = "flask-blueprints"
+description = "Flask blueprint and route conventions"
+scope = ["src/**/blueprints/**/*.py", "src/**/routes/**/*.py"]
+body = "text/blueprints.md"
+
+[[skill]]
+id = "add-endpoint"
+description = "Add a Flask endpoint with its request schema, service call, and tests."
+body = "text/add-endpoint.md"

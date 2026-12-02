@@ -1,0 +1,13 @@
+id = "typecheck/mypy"
+description = "mypy checks types."
+detect = ["mypy"]
+detect_files = ["mypy.ini", ".mypy.ini"]
+detect_tools = ["mypy"]
+
+[[command]]
+key = "typecheck"
+run = "$run mypy"
+description = "Type-check"
+
+[[convention]]
+text = "Keep mypy passing. Use `# type: ignore[code]` or `cast` only with a comment that explains why."

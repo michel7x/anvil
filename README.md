@@ -21,12 +21,12 @@ It is the set of files AI agents read to understand a project and act correctly 
 
 1. **Agent-ready from day one**: new applications start with complete, accurate context for AI agents.
 2. **Multi-agent, single source of truth**: one canonical context serves every supported agent. Per-tool files are generated, so they never drift.
-3. **Stack-aware**: blueprints encode the real commands and conventions of the target stack, starting with Python (uv, ruff, mypy, pytest).
+3. **Stack-aware**: Anvil targets Python projects. It composes context from facets (project kind, framework, datastore, ORM, toolchain, agents) that encode real commands and conventions.
 4. **Kept current**: forged projects include the tooling that keeps their context consistent as they evolve.
 
 **Non-goals:** Anvil doesn't generate application code, and it isn't an AI agent itself. It produces context files deterministically, without calling any LLM.
 
-> **Status:** early. The CLI structure is in place, but scaffold generation is not implemented yet.
+> **Status:** early. All v1 commands work, with built-in facets for FastAPI or Flask REST APIs on MongoDB/Beanie or MySQL/SQLAlchemy, built with uv or Poetry.
 
 ## Install
 
@@ -42,9 +42,13 @@ uv run anvil --help
 
 ```bash
 anvil --help                         # list commands
-anvil new my-app                     # forge a context scaffold (not implemented yet)
-anvil new my-app -t python -o ~/src  # choose template and output directory
-anvil list                           # list available blueprints (not implemented yet)
+anvil list                           # list facets by axis (* marks defaults)
+anvil new my-app                     # forge context with the default toolchain (uv, ruff, mypy, pytest)
+anvil new shop-api --kind rest-api --framework fastapi --db mongodb --orm beanie -o ~/src
+anvil new my-app -a claude --dry-run # one agent only; print the files instead of writing them
+anvil init ~/src/existing-app        # detect an existing repo's facets and forge its context
+anvil check                          # exit 1 if the context files drifted (CI, pre-commit)
+anvil sync                           # regenerate; refuses to overwrite hand edits without --force
 anvil version                        # show version
 ```
 
