@@ -1,0 +1,33 @@
+id = "framework/fastapi"
+description = "FastAPI web framework."
+requires = ["kind/rest-api"]
+conflicts = ["framework/flask", "framework/django"]
+detect = ["fastapi"]
+
+[vars]
+app_path = "src/$package_name/main.py"
+
+[[command]]
+key = "run"
+run = "$run fastapi dev $app_path"
+description = "Run the API locally (auto-reload)"
+
+[[convention]]
+text = "Declare request and response models with Pydantic, and set `response_model` on every route."
+
+[[convention]]
+text = "Inject database clients, settings, and auth with `Depends`. Don't import globals inside handlers."
+
+[[convention]]
+text = "Use `async def` handlers only when every call inside them is non-blocking."
+
+[[rule]]
+id = "fastapi-routers"
+description = "FastAPI router conventions"
+scope = ["src/**/routers/**/*.py"]
+body = "text/routers.md"
+
+[[skill]]
+id = "add-endpoint"
+description = "Add a FastAPI endpoint with its models, service call, and tests."
+body = "text/add-endpoint.md"

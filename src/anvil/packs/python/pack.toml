@@ -1,0 +1,26 @@
+id = "python"
+description = "Python language conventions. Always applied."
+
+[[convention]]
+text = "Type-annotate every function signature. Avoid `Any`; prefer `collections.abc` types and `X | None`."
+
+[[convention]]
+text = "Keep the package in a `src/` layout: `src/$package_name/`."
+
+[[convention]]
+text = "Use `logging.getLogger(__name__)` for diagnostics, never `print`."
+
+[[convention]]
+text = "Use `pathlib.Path`, not `os.path`."
+
+[[convention]]
+text = "Raise specific exceptions. Never use a bare `except:` or swallow errors silently."
+
+[[convention]]
+text = "Read configuration and secrets from environment variables or config files. Never hard-code them."
+
+[[rule]]
+id = "python"
+description = "Python coding standards for all source files"
+scope = ["**/*.py"]
+body = "text/python.md"

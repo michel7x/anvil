@@ -1,0 +1,29 @@
+id = "test/pytest"
+description = "pytest runs the test suite."
+detect = ["pytest"]
+detect_files = ["pytest.ini", "conftest.py", "tests/conftest.py"]
+detect_tools = ["pytest"]
+
+[[command]]
+key = "test"
+run = "$run pytest"
+description = "Run tests"
+
+[[command]]
+key = "test-one"
+run = "$run pytest tests/test_module.py::test_name"
+description = "Run a single test"
+
+[[convention]]
+text = "Every behaviour change needs a test. Bug fixes start with a failing test."
+
+[[rule]]
+id = "tests"
+description = "pytest conventions for the test suite"
+scope = ["tests/**"]
+body = "text/tests.md"
+
+[[skill]]
+id = "write-tests"
+description = "Write or improve pytest tests for a module or behaviour."
+body = "text/write-tests.md"

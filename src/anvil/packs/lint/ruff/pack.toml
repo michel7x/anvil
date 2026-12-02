@@ -1,0 +1,18 @@
+id = "lint/ruff"
+description = "ruff lints and formats the code."
+detect = ["ruff"]
+detect_files = ["ruff.toml", ".ruff.toml"]
+detect_tools = ["ruff"]
+
+[[command]]
+key = "lint"
+run = "$run ruff check --fix ."
+description = "Lint (autofix)"
+
+[[command]]
+key = "format"
+run = "$run ruff format ."
+description = "Format"
+
+[[convention]]
+text = "Fix lint errors at their cause. Don't add `# noqa` or disable rules to make checks pass."

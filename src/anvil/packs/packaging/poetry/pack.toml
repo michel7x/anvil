@@ -1,0 +1,39 @@
+id = "packaging/poetry"
+description = "Poetry manages environments, dependencies, the lockfile, and builds."
+detect_files = ["poetry.lock"]
+detect_tools = ["poetry"]
+
+[vars]
+run = "poetry run"
+
+[[command]]
+key = "install"
+run = "poetry install"
+description = "Install / sync dependencies"
+
+[[command]]
+key = "add-dependency"
+run = "poetry add <pkg>"
+description = "Add a dependency (`--group dev` for dev tools)"
+
+[[command]]
+key = "upgrade-dependency"
+run = "poetry update <pkg>"
+description = "Upgrade a dependency"
+
+[[convention]]
+text = "Manage dependencies only with `poetry add`, `poetry remove`, and `poetry lock`. Never use `pip install` or `requirements.txt` files."
+
+[[convention]]
+text = "Run code and tools with `poetry run`, not by activating the virtualenv."
+
+[[rule]]
+id = "packaging"
+description = "Rules for project metadata, dependencies, and the lockfile (Poetry only)"
+scope = ["pyproject.toml", "poetry.lock"]
+body = "text/packaging.md"
+
+[[skill]]
+id = "add-dependency"
+description = "Add, upgrade, or remove a Python dependency with Poetry. Use whenever a package needs to be installed or a dependency changed."
+body = "text/add-dependency.md"

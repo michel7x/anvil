@@ -1,0 +1,39 @@
+id = "packaging/uv"
+description = "uv manages Python, environments, dependencies, the lockfile, and builds."
+detect_files = ["uv.lock"]
+detect_tools = ["uv"]
+
+[vars]
+run = "uv run"
+
+[[command]]
+key = "install"
+run = "uv sync"
+description = "Install / sync dependencies"
+
+[[command]]
+key = "add-dependency"
+run = "uv add <pkg>"
+description = "Add a dependency (`--dev` for dev tools)"
+
+[[command]]
+key = "upgrade-dependency"
+run = "uv lock --upgrade-package <pkg> && uv sync"
+description = "Upgrade a dependency"
+
+[[convention]]
+text = "Manage dependencies only with `uv add`, `uv remove`, and `uv lock`. Never use `pip install`, `poetry`, or `requirements.txt` files."
+
+[[convention]]
+text = "Run code and tools with `uv run`, not by activating the virtualenv."
+
+[[rule]]
+id = "packaging"
+description = "Rules for project metadata, dependencies, and the lockfile (uv only)"
+scope = ["pyproject.toml", "uv.lock", ".python-version"]
+body = "text/packaging.md"
+
+[[skill]]
+id = "add-dependency"
+description = "Add, upgrade, or remove a Python dependency with uv. Use whenever a package needs to be installed or a dependency changed."
+body = "text/add-dependency.md"

@@ -1,0 +1,2 @@
+id = "agent/copilot"
+description = "GitHub Copilot: copilot-instructions.md, .github/instructions, .github/skills."

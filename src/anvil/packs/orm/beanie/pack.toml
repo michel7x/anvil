@@ -1,0 +1,18 @@
+id = "orm/beanie"
+description = "Beanie async ODM for MongoDB."
+requires_any = ["datastore/mongodb"]
+conflicts = ["orm/sqlalchemy"]
+detect = ["beanie"]
+
+[[convention]]
+text = "Define one Beanie `Document` subclass per collection, with its indexes in the inner `Settings` class."
+
+[[convention]]
+text = "Initialise Beanie with `init_beanie` in the FastAPI lifespan handler, not at import time."
+when = ["framework/fastapi"]
+
+[[rule]]
+id = "beanie-documents"
+description = "Beanie document model conventions"
+scope = ["src/**/models/**/*.py"]
+body = "text/documents.md"

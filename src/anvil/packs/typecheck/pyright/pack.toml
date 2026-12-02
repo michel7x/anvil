@@ -1,0 +1,13 @@
+id = "typecheck/pyright"
+description = "Pyright checks types."
+detect = ["pyright"]
+detect_files = ["pyrightconfig.json"]
+detect_tools = ["pyright"]
+
+[[command]]
+key = "typecheck"
+run = "$run pyright"
+description = "Type-check"
+
+[[convention]]
+text = "Keep Pyright passing. Use `# pyright: ignore[rule]` or `cast` only with a comment that explains why."

@@ -1,0 +1,15 @@
+id = "datastore/mongodb"
+description = "MongoDB document database."
+detect = ["pymongo", "motor", "beanie"]
+
+[[convention]]
+text = "Read the MongoDB connection string from the `MONGODB_URI` environment variable. Never hard-code URIs or credentials."
+
+[[convention]]
+text = "Create one MongoDB client per process and reuse it. Don't open a client per request."
+
+[[convention]]
+text = "Declare indexes explicitly. Never rely on collection scans for queries in a request path."
+
+[[convention]]
+text = "Tests never use a shared database. Use a disposable database per test run."

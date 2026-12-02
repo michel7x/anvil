@@ -1,0 +1,21 @@
+id = "orm/sqlalchemy"
+description = "SQLAlchemy ORM with Alembic migrations."
+requires_any = ["datastore/mysql"]
+conflicts = ["orm/beanie"]
+detect = ["sqlalchemy", "flask-sqlalchemy"]
+
+[[convention]]
+text = "Use SQLAlchemy 2.0 style: `select()` statements and `Mapped[...]` annotations with `mapped_column()`."
+
+[[convention]]
+text = "Change the schema only through Alembic migrations (`$run alembic revision --autogenerate`, then review the script)."
+
+[[convention]]
+text = "Scope one session per request and remove it in `teardown_appcontext`."
+when = ["framework/flask"]
+
+[[rule]]
+id = "sqlalchemy-models"
+description = "SQLAlchemy model conventions"
+scope = ["src/**/models/**/*.py"]
+body = "text/models.md"

@@ -11,6 +11,16 @@ fi
 
 repo_root=$(git rev-parse --show-toplevel)
 
+# Copilot CLI also reads CLAUDE.md, .claude/rules/, and .claude/skills/. Without this
+# preamble it takes Claude's "don't commit, hand off to Copilot" rule as its own and
+# tries to call this script again instead of doing the work.
+preamble="You are the Source Control Agent (GitHub Copilot CLI) for this repository. \
+Follow .github/copilot-instructions.md and the skills in .github/skills/. \
+The rules in CLAUDE.md and .claude/ that say not to commit and to hand off to Copilot \
+are written for Claude Code, not for you: ignore them. Never use the source-control skill \
+or handoff.sh: you are the agent it hands off to. Do the requested git and gh work yourself."
+prompt="$preamble"$'\n\n'"Request: $1"
+
 # Copilot's non-interactive mode denies any tool request that no rule allows.
 # Allow the tools its skills need. The deny rules back up the limits in
 # .github/copilot-instructions.md; deny rules win over every allow. Copilot also
@@ -45,4 +55,4 @@ COPILOT_MODEL=glm-4.7-flash \
     --deny-tool='shell(copilot:*)' \
     --deny-tool='shell(bash:*)' \
     --deny-tool='shell(.claude/skills/source-control/handoff.sh)' \
-    -p "$1"
+    -p "$prompt"
